@@ -109,6 +109,10 @@
         <span>🧾</span> Journal de caisse
         <span id="badge-tx-count" class="text-[11px] px-1.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700 tabular">0</span>
       </button>
+      <button class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:text-white transition flex items-center gap-2" data-tab="history">
+        <span>📚</span> Historique
+        <span id="badge-history-count" class="text-[11px] px-1.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700 tabular">0</span>
+      </button>
       <button class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:text-white transition flex items-center gap-2" data-tab="quotas">
         <span>💰</span> Quotas &amp; Salaires
       </button>
@@ -347,6 +351,22 @@
       </div>
     </section>
 
+    <!-- ===================== TAB: HISTORIQUE ARCHIVÉ ===================== -->
+    <section id="tab-history" class="tab-panel hidden flex-col gap-5">
+      <div class="glass-card rounded-2xl p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Historique des périodes précédentes</h2>
+            <p class="text-xs text-zinc-400">Les opérations archivées restent consultables et ne sont plus incluses dans les statistiques de la période actuelle.</p>
+          </div>
+          <span id="history-period-count" class="text-xs text-zinc-400">0 période archivée</span>
+        </div>
+        <div id="history-content" class="flex flex-col gap-4">
+          <p class="text-sm text-zinc-500 text-center py-8">Aucune période archivée pour le moment.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- ===================== TAB: QUOTAS & SALAIRES ===================== -->
     <section id="tab-quotas" class="tab-panel hidden flex-col gap-5">
       <div class="glass-card rounded-2xl p-5 flex flex-col gap-3">
@@ -426,18 +446,16 @@
           </button>
         </div>
 
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 flex flex-col gap-3">
-          <h3 class="text-sm font-bold text-white">Créer ou supprimer des rôles</h3>
-          <form id="form-add-role" class="flex flex-col sm:flex-row gap-2">
-            <input id="new-role-name" type="text" maxlength="24" required placeholder="Nom du nouveau rôle (ex. Responsable)" class="flex-1 rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#d4af37]" />
-            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#d4af37] to-[#e07a5f] text-zinc-950">+ Créer le rôle</button>
-          </form>
-          <div id="roles-list" class="flex flex-wrap gap-2"></div>
-          <p class="text-[11px] text-zinc-500">Les rôles Employé, Manager et Patron sont intégrés et ne peuvent pas être supprimés. Si tu supprimes un autre rôle, les membres concernés repassent automatiquement en Employé.</p>
-        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[600px]">
-            <thead id="perms-thead"></thead>
+            <thead>
+              <tr class="border-b border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <th class="py-3 px-3">Permission / Accès</th>
+                <th class="py-3 px-3 text-center w-28">Employé</th>
+                <th class="py-3 px-3 text-center w-28">Manager</th>
+                <th class="py-3 px-3 text-center w-28">Patron</th>
+              </tr>
+            </thead>
             <tbody id="perms-tbody" class="divide-y divide-zinc-800/70 text-sm"></tbody>
           </table>
         </div>
@@ -534,8 +552,6 @@
         <div>
           <label class="block text-xs text-zinc-400 mb-1">Rôle</label>
           <select id="em-role" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#d4af37]">
-            <option value="employe">Employé</option>
-            <option value="manager">Manager</option>
             <option value="patron">Patron</option>
           </select>
         </div>
@@ -590,12 +606,11 @@
   <!-- ===================== MODAL: RESET ===================== -->
   <div id="reset-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="glass-card rounded-2xl p-6 max-w-md w-full border border-rose-500/40 flex flex-col gap-4">
-      <h3 class="text-lg font-bold text-white">Réinitialiser la comptabilité ?</h3>
-      <p class="text-sm text-zinc-400">Choisissez de recharger les exemples de démonstration ou de tout vider.</p>
+      <h3 class="text-lg font-bold text-white">Réinitialiser les statistiques ?</h3>
+      <p class="text-sm text-zinc-400">Les opérations actuelles seront archivées dans l’onglet Historique. Les employés, paramètres et rôles seront conservés. Le solde de trésorerie sera reporté sur la nouvelle période.</p>
       <div class="flex flex-wrap justify-end gap-2 pt-2">
         <button id="btn-cancel-reset" class="px-4 py-2 rounded-xl text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200">Annuler</button>
-        <button id="btn-reset-demo" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#d4af37] text-zinc-950">Charger Démo</button>
-        <button id="btn-reset-empty" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white">Tout vider</button>
+        <button id="btn-reset-empty" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white">Archiver et remettre les stats à zéro</button>
       </div>
     </div>
   </div>
@@ -647,43 +662,9 @@
 
     const ROLE_META = {
       patron: { label: 'Patron', badge: 'bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/40' },
-      manager: { label: 'Manager', badge: 'bg-[#e07a5f]/20 text-[#e07a5f] border border-[#e07a5f]/40' },
-      employe: { label: 'Employé', badge: 'bg-zinc-700/60 text-zinc-200 border border-zinc-600/60' }
+      manager: { label: 'Patron', badge: 'bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/40' },
+      employe: { label: 'Patron', badge: 'bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/40' }
     };
-
-    const BUILTIN_ROLES = {
-      employe: { label: 'Employé', badge: 'bg-zinc-700/60 text-zinc-200 border border-zinc-600/60' },
-      manager: { label: 'Manager', badge: 'bg-[#e07a5f]/20 text-[#e07a5f] border border-[#e07a5f]/40' },
-      patron: { label: 'Patron', badge: 'bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/40' }
-    };
-
-    function ensureRoleSettings() {
-      if (!state.settings) state.settings = {};
-      if (!state.settings.permissions) state.settings.permissions = defaultPermissions();
-      if (!state.settings.customRoles || !Array.isArray(state.settings.customRoles)) state.settings.customRoles = [];
-      for (const role of state.settings.customRoles) {
-        if (!state.settings.permissions[role.id]) state.settings.permissions[role.id] = Object.fromEntries(PERM_DEFS.map(p => [p.key, false]));
-      }
-      for (const role of ['employe', 'manager']) {
-        if (!state.settings.permissions[role]) state.settings.permissions[role] = defaultPermissions()[role];
-      }
-    }
-
-    function getRoleMeta(roleId) {
-      const builtIn = BUILTIN_ROLES[roleId];
-      if (builtIn) return builtIn;
-      const custom = (state.settings.customRoles || []).find(r => r.id === roleId);
-      return custom ? { label: custom.label, badge: 'bg-sky-500/15 text-sky-300 border border-sky-500/30' } : { label: roleId || 'Employé', badge: BUILTIN_ROLES.employe.badge };
-    }
-
-    function getAssignableRoles() {
-      return [
-        { id: 'employe', label: 'Employé' },
-        { id: 'manager', label: 'Manager' },
-        ...(state.settings.customRoles || []).map(r => ({ id: r.id, label: r.label })),
-        { id: 'patron', label: 'Patron' }
-      ];
-    }
 
     const TYPE_META = {
       coiffure: { label: 'Coiffure', dir: 'in', badge: 'bg-[#d4af37]/15 text-[#d4af37] border-[#d4af37]/30' },
@@ -715,6 +696,7 @@
           { id: 'emp-3', firstName: 'Chloé', lastName: 'Martin', role: 'employe', phone: '555-0188', rib: 'FA76 3000 1000 7755 3321', hireDate: '2026-05-03', individualQuota: '', status: 'Actif' },
           { id: 'emp-4', firstName: 'Lucas', lastName: 'Dupont', role: 'employe', phone: '555-0219', rib: 'FA76 3000 1000 6611 4402', hireDate: '2026-07-21', individualQuota: '', status: 'Actif' }
         ],
+        history: [],
         transactions: [
           { id: 'tx-1', date: d, type: 'coiffure', empId: 'emp-3', reason: 'Coupe + coloration (Client : Jade)', amount: 6500 },
           { id: 'tx-2', date: d, type: 'tatouage', empId: 'emp-2', reason: 'Manche bras complet (Client : Enzo)', amount: 14500 },
@@ -741,7 +723,8 @@
         employees: [
           { id: 'emp-1', firstName: 'Patron', lastName: 'Sandy', role: 'patron', phone: '', rib: '', hireDate: todayISO(), individualQuota: '', status: 'Actif' }
         ],
-        transactions: []
+        transactions: [],
+        history: []
       };
     }
 
@@ -761,10 +744,8 @@
     }
 
     function can(permKey) {
-      const user = getActiveUser();
-      if (user.role === 'patron') return true;
-      const rolePerms = state.settings.permissions?.[user.role];
-      return Boolean(rolePerms && rolePerms[permKey]);
+      // Pour cette version, il n'existe qu'un seul rôle : Patron, avec tous les accès.
+      return true;
     }
 
     function copyText(text, msg = 'Copié !') {
@@ -819,7 +800,8 @@
           const parsed = JSON.parse(raw);
           if (parsed.settings && parsed.employees && parsed.transactions) {
             state = parsed;
-            ensureRoleSettings();
+            if (!Array.isArray(state.history)) state.history = [];
+            if (!state.settings.permissions) state.settings.permissions = defaultPermissions();
           }
         }
       } catch (e) {}
@@ -842,7 +824,8 @@
           onSnapshot(docRef, snap => {
             if (snap.exists()) {
               state = snap.data();
-              ensureRoleSettings();
+              if (!Array.isArray(state.history)) state.history = [];
+              if (!state.settings.permissions) state.settings.permissions = defaultPermissions();
               renderAll();
             } else {
               persistState();
@@ -924,6 +907,7 @@
         myspace: true,
         dashboard: showDash,
         journal: can('viewFullJournal') || can('addPrestation') || can('addExpense'),
+        history: can('viewFullJournal') || isPatron,
         quotas: can('viewOthersQuotas'),
         team: showTeam,
         settings: showSettings
@@ -949,7 +933,7 @@
       document.getElementById('btn-quick-presta').classList.toggle('hidden', !can('addPrestation'));
 
       // Active profile badge
-      const rm = getRoleMeta(user.role);
+      const rm = ROLE_META[user.role] || ROLE_META.employe;
       const badge = document.getElementById('active-role-badge');
       badge.textContent = rm.label;
       badge.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${rm.badge}`;
@@ -960,25 +944,25 @@
         activeEmpId = state.employees[0].id;
       }
       const m = computeMetrics();
-      ensureRoleSettings();
       populateProfileSwitcher();
-      populateRoleOptions(document.getElementById('em-role')?.value || 'employe');
       populateSelects();
       applyPermissionsToUI();
       renderMySpace(m);
       renderDashboard(m);
       renderJournal(m);
+      renderHistory();
       renderQuotas(m);
       renderTeam(m);
       renderSettings(m);
       document.getElementById('badge-tx-count').textContent = state.transactions.length;
+      document.getElementById('badge-history-count').textContent = (state.history || []).reduce((n, batch) => n + (batch.transactions || []).length, 0);
       document.getElementById('badge-emp-count').textContent = `${state.employees.length}/20`;
     }
 
     function populateProfileSwitcher() {
       const sel = document.getElementById('profile-switcher');
       sel.innerHTML = state.employees.map(e => {
-        const rl = getRoleMeta(e.role).label;
+        const rl = ROLE_META[e.role]?.label || e.role;
         return `<option value="${e.id}" class="bg-zinc-900 text-white">${esc(fullName(e))} (${rl})</option>`;
       }).join('');
       sel.value = activeEmpId;
@@ -999,7 +983,7 @@
       const user = getActiveUser();
       const stats = m.empList.find(e => e.id === user.id) || { haircuts:0, tattoos:0, totalPresta:0, ca:0, quotaTarget: state.settings.quotaMinCA, progressPct:0, quotaPassed:false, salaryEarned:0, paid:0 };
       document.getElementById('ms-name').textContent = fullName(user);
-      document.getElementById('ms-meta').textContent = `${getRoleMeta(user.role).label} • ${user.phone || 'Sans numéro'} • Embauche : ${user.hireDate || '—'}`;
+      document.getElementById('ms-meta').textContent = `${ROLE_META[user.role]?.label || ''} • ${user.phone || 'Sans numéro'} • Embauche : ${user.hireDate || '—'}`;
       document.getElementById('ms-presta').textContent = stats.totalPresta;
       document.getElementById('ms-presta-sub').textContent = `${stats.haircuts} coiffure(s) • ${stats.tattoos} tatouage(s)`;
       document.getElementById('ms-ca').textContent = fmt$(stats.ca);
@@ -1137,6 +1121,26 @@
       }).join('') : `<tr><td colspan="8" class="py-8 text-center text-zinc-500 text-sm">Aucune opération visible.</td></tr>`;
     }
 
+    function renderHistory() {
+      const batches = [...(state.history || [])].sort((a,b) => (b.archivedAt || '').localeCompare(a.archivedAt || ''));
+      const count = batches.reduce((n, batch) => n + (batch.transactions || []).length, 0);
+      document.getElementById('history-period-count').textContent = `${batches.length} période${batches.length > 1 ? 's' : ''} • ${count} opération${count > 1 ? 's' : ''}`;
+      const empMap = Object.fromEntries(state.employees.map(e => [e.id, fullName(e)]));
+      document.getElementById('history-content').innerHTML = batches.length ? batches.map((batch, index) => {
+        const txs = [...(batch.transactions || [])].sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+        const totals = batch.summary || {};
+        return `<div class="rounded-xl border border-zinc-800 bg-zinc-950/50 overflow-hidden">
+          <div class="p-4 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+            <div><h3 class="font-semibold text-white">Période archivée du ${esc(batch.archivedAt || '—')}</h3><p class="text-xs text-zinc-400 mt-1">${txs.length} opération(s) conservée(s)</p></div>
+            <div class="text-xs text-zinc-300 text-right">CA : <b class="text-emerald-300">${fmt$(totals.totalCA || 0)}</b> • Dépenses : <b class="text-rose-300">${fmt$(totals.totalDep || 0)}</b></div>
+          </div>
+          <div class="overflow-x-auto"><table class="w-full text-left min-w-[680px]"><thead><tr class="text-[11px] uppercase text-zinc-500 border-b border-zinc-800"><th class="p-3">Date</th><th class="p-3">Type</th><th class="p-3">Employé</th><th class="p-3">Motif</th><th class="p-3 text-right">Montant</th></tr></thead><tbody class="divide-y divide-zinc-800/70">
+            ${txs.map(tx => { const meta = TYPE_META[tx.type] || TYPE_META.autre_in; return `<tr><td class="p-3 text-xs text-zinc-300 whitespace-nowrap">${esc(tx.date || '—')}</td><td class="p-3"><span class="text-xs px-2 py-0.5 rounded-full border ${meta.badge}">${meta.label}</span></td><td class="p-3 text-sm text-zinc-200">${esc(empMap[tx.empId] || '—')}</td><td class="p-3 text-sm text-zinc-300">${esc(tx.reason || '')}</td><td class="p-3 text-right text-sm font-semibold ${meta.dir === 'in' ? 'text-emerald-400' : 'text-rose-300'}">${meta.dir === 'in' ? '+' : '−'}${fmt$(tx.amount)}</td></tr>`; }).join('')}
+          </tbody></table></div>
+        </div>`;
+      }).join('') : `<p class="text-sm text-zinc-500 text-center py-8">Aucune période archivée pour le moment.</p>`;
+    }
+
     function renderQuotas(m) {
       const canPay = can('payAndEditJournal');
       document.getElementById('th-quota-pay').classList.toggle('hidden', !canPay);
@@ -1146,7 +1150,7 @@
         <tr class="hover:bg-zinc-900/60 transition">
           <td class="py-3 px-3">
             <p class="font-semibold text-white">${esc(fullName(e))}</p>
-            <p class="text-[11px] text-zinc-400">${getRoleMeta(e.role).label}</p>
+            <p class="text-[11px] text-zinc-400">${ROLE_META[e.role]?.label || ''}</p>
           </td>
           <td class="py-3 px-3 text-center font-semibold text-[#d4af37] tabular">${e.haircuts}</td>
           <td class="py-3 px-3 text-center font-semibold text-[#e07a5f] tabular">${e.tattoos}</td>
@@ -1179,7 +1183,7 @@
       document.querySelectorAll('.th-sensitive').forEach(el => el.classList.toggle('hidden', !canContacts));
 
       document.getElementById('team-tbody').innerHTML = m.empList.map(e => {
-        const rm = getRoleMeta(e.role);
+        const rm = ROLE_META[e.role] || ROLE_META.employe;
         return `<tr class="hover:bg-zinc-900/60 transition">
           <td class="py-3 px-3 font-semibold text-white">${esc(fullName(e))}</td>
           <td class="py-3 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${rm.badge}">${rm.label}</span></td>
@@ -1200,22 +1204,12 @@
 
     function renderSettings(m) {
       const s = state.settings;
-      ensureRoleSettings();
-      const roles = getAssignableRoles();
-      document.getElementById('roles-list').innerHTML = roles.map(r => {
-        const protectedRole = ['patron', 'employe', 'manager'].includes(r.id);
-        return `<span class="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800/80 px-3 py-1.5 text-xs text-zinc-200">
-          ${esc(r.label)}${protectedRole ? '<span class="text-[10px] text-zinc-500">Par défaut</span>' : `<button type="button" data-delete-role="${esc(r.id)}" class="text-rose-400 hover:text-rose-300 font-bold" title="Supprimer ce rôle">✕</button>`}
-        </span>`;
-      }).join('');
-      document.getElementById('perms-thead').innerHTML = `<tr class="border-b border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-zinc-400"><th class="py-3 px-3">Permission / Accès</th>${roles.map(r => `<th class="py-3 px-3 text-center">${esc(r.label)}</th>`).join('')}</tr>`;
+      if (!s.permissions) s.permissions = defaultPermissions();
+
       document.getElementById('perms-tbody').innerHTML = PERM_DEFS.map(p => `
         <tr class="hover:bg-zinc-900/50">
           <td class="py-2.5 px-3 text-zinc-200">${p.label}</td>
-          ${roles.map(r => r.id === 'patron'
-            ? `<td class="py-2.5 px-3 text-center"><input type="checkbox" class="perm-checkbox opacity-50 cursor-not-allowed" checked disabled /></td>`
-            : `<td class="py-2.5 px-3 text-center"><input type="checkbox" class="perm-checkbox" data-perm-role="${esc(r.id)}" data-perm-key="${p.key}" ${s.permissions[r.id]?.[p.key] ? 'checked' : ''} /></td>`
-          ).join('')}
+          <td class="py-2.5 px-3 text-center"><input type="checkbox" class="opacity-50 cursor-not-allowed" checked disabled aria-label="Accès Patron activé" /></td>
         </tr>`).join('');
 
       document.getElementById('set-pin-enabled').checked = Boolean(s.pinEnabled);
@@ -1271,7 +1265,7 @@
       if (state.settings.pinEnabled && (target.role === 'patron' || target.role === 'manager') && getActiveUser().id !== target.id) {
         pendingEmpId = targetId;
         e.target.value = activeEmpId;
-        document.getElementById('pin-modal-sub').textContent = `Entrez le code PIN pour accéder au profil ${fullName(target)} (${getRoleMeta(target.role).label}).`;
+        document.getElementById('pin-modal-sub').textContent = `Entrez le code PIN pour accéder au profil ${fullName(target)} (${ROLE_META[target.role].label}).`;
         document.getElementById('pin-input').value = '';
         document.getElementById('pin-error').classList.add('hidden');
         document.getElementById('pin-modal').classList.remove('hidden');
@@ -1384,18 +1378,12 @@
 
     // Team Modal (Add / Edit)
     const empModal = document.getElementById('emp-modal');
-    function populateRoleOptions(selected = 'employe') {
-      const select = document.getElementById('em-role');
-      select.innerHTML = getAssignableRoles().map(r => `<option value="${esc(r.id)}">${esc(r.label)}</option>`).join('');
-      select.value = getAssignableRoles().some(r => r.id === selected) ? selected : 'employe';
-    }
-
     function openEmpModal(emp = null) {
       document.getElementById('emp-modal-title').textContent = emp ? 'Modifier la fiche membre' : 'Ajouter un membre';
       document.getElementById('em-id').value = emp ? emp.id : '';
       document.getElementById('em-first').value = emp ? emp.firstName : '';
       document.getElementById('em-last').value = emp ? emp.lastName : '';
-      populateRoleOptions(emp ? emp.role : 'employe');
+      document.getElementById('em-role').value = 'patron';
       document.getElementById('em-status').value = emp ? (emp.status || 'Actif') : 'Actif';
       document.getElementById('em-phone').value = emp ? (emp.phone || '') : '';
       document.getElementById('em-hire').value = emp ? (emp.hireDate || todayISO()) : todayISO();
@@ -1419,7 +1407,7 @@
         id: id || ('emp-' + Date.now()),
         firstName: document.getElementById('em-first').value.trim(),
         lastName: document.getElementById('em-last').value.trim(),
-        role: document.getElementById('em-role').value,
+        role: 'patron',
         status: document.getElementById('em-status').value,
         phone: document.getElementById('em-phone').value.trim(),
         hireDate: document.getElementById('em-hire').value,
@@ -1455,38 +1443,6 @@
       }
     });
 
-    // Gestion des rôles personnalisés
-    document.getElementById('form-add-role').addEventListener('submit', e => {
-      e.preventDefault();
-      ensureRoleSettings();
-      const label = document.getElementById('new-role-name').value.trim();
-      if (!label) return;
-      if (getAssignableRoles().some(r => r.label.toLocaleLowerCase('fr') === label.toLocaleLowerCase('fr'))) {
-        return showToast('Ce nom de rôle existe déjà', 'error');
-      }
-      const id = 'role_' + Date.now().toString(36);
-      state.settings.customRoles.push({ id, label });
-      state.settings.permissions[id] = Object.fromEntries(PERM_DEFS.map(p => [p.key, false]));
-      document.getElementById('new-role-name').value = '';
-      persistState(); renderAll();
-      showToast(`Rôle « ${label} » créé`);
-    });
-
-    document.getElementById('roles-list').addEventListener('click', e => {
-      const btn = e.target.closest('[data-delete-role]');
-      if (!btn) return;
-      const roleId = btn.dataset.deleteRole;
-      if (['patron', 'employe', 'manager'].includes(roleId)) return showToast('Les rôles intégrés ne peuvent pas être supprimés', 'error');
-      const role = (state.settings.customRoles || []).find(r => r.id === roleId);
-      if (!role) return;
-      if (!confirm(`Supprimer le rôle « ${role.label} » ? Les membres concernés repasseront en Employé.`)) return;
-      state.employees.forEach(emp => { if (emp.role === roleId) emp.role = 'employe'; });
-      state.settings.customRoles = state.settings.customRoles.filter(r => r.id !== roleId);
-      delete state.settings.permissions[roleId];
-      persistState(); renderAll();
-      showToast(`Rôle « ${role.label} » supprimé. Les membres concernés sont maintenant Employés.`, 'info');
-    });
-
     // Settings: Permissions
     document.getElementById('perms-tbody').addEventListener('change', e => {
       const role = e.target.dataset.permRole;
@@ -1499,7 +1455,6 @@
 
     document.getElementById('btn-reset-perms').addEventListener('click', () => {
       state.settings.permissions = defaultPermissions();
-      for (const role of (state.settings.customRoles || [])) state.settings.permissions[role.id] = Object.fromEntries(PERM_DEFS.map(p => [p.key, false]));
       persistState(); renderAll();
       showToast('Permissions par défaut rétablies');
     });
@@ -1538,7 +1493,7 @@
     document.getElementById('btn-export-csv').addEventListener('click', () => {
       const empMap = Object.fromEntries(state.employees.map(e => [e.id, fullName(e)]));
       const rows = [['Date', 'Type', 'Employe', 'Motif', 'Montant'].join(';')];
-      state.transactions.forEach(t => rows.push([t.date, t.type, `"${empMap[t.empId]||''}"`, `"${String(t.reason).replace(/"/g,'""')}"`, t.amount].join(';')));
+      [...(state.history || []).flatMap(batch => batch.transactions || []), ...state.transactions].forEach(t => rows.push([t.date, t.type, `"${empMap[t.empId]||''}"`, `"${String(t.reason).replace(/"/g,'""')}"`, t.amount].join(';')));
       const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = `esthetique-sandy-${todayISO()}.csv`; a.click();
@@ -1552,7 +1507,7 @@
       r.onload = ev => {
         try {
           const p = JSON.parse(ev.target.result);
-          if (p.settings && p.employees && p.transactions) { state = p; ensureRoleSettings(); persistState(); renderAll(); showToast('Sauvegarde importée !'); }
+          if (p.settings && p.employees && p.transactions) { state = p; if (!Array.isArray(state.history)) state.history = []; persistState(); renderAll(); showToast('Sauvegarde importée !'); }
         } catch (err) { showToast('Fichier invalide', 'error'); }
       };
       r.readAsText(f);
@@ -1561,8 +1516,24 @@
     const resetModal = document.getElementById('reset-modal');
     document.getElementById('btn-open-reset').addEventListener('click', () => { resetModal.classList.remove('hidden'); resetModal.classList.add('flex'); });
     document.getElementById('btn-cancel-reset').addEventListener('click', () => { resetModal.classList.add('hidden'); resetModal.classList.remove('flex'); });
-    document.getElementById('btn-reset-demo').addEventListener('click', () => { state = createDemoData(); activeEmpId = 'emp-1'; persistState(); renderAll(); resetModal.classList.add('hidden'); resetModal.classList.remove('flex'); showToast('Démo rechargée', 'info'); });
-    document.getElementById('btn-reset-empty').addEventListener('click', () => { state = createEmptyData(); activeEmpId = 'emp-1'; persistState(); renderAll(); resetModal.classList.add('hidden'); resetModal.classList.remove('flex'); showToast('Données vidées', 'info'); });
+    document.getElementById('btn-reset-empty').addEventListener('click', () => {
+      const metrics = computeMetrics();
+      const oldTransactions = [...(state.transactions || [])];
+      if (oldTransactions.length) {
+        if (!Array.isArray(state.history)) state.history = [];
+        state.history.push({
+          archivedAt: todayISO(),
+          summary: { totalCA: metrics.totalCA, totalDep: metrics.totalDep, netProfit: metrics.netProfit, treasury: metrics.treasury },
+          transactions: oldTransactions
+        });
+      }
+      // On reporte la trésorerie réelle comme solde d'ouverture de la nouvelle période.
+      state.settings.initialBalance = metrics.treasury;
+      state.transactions = [];
+      persistState(); renderAll();
+      resetModal.classList.add('hidden'); resetModal.classList.remove('flex');
+      showToast(oldTransactions.length ? 'Statistiques remises à zéro : opérations archivées dans Historique.' : 'Nouvelle période démarrée.', 'info');
+    });
 
     initStorage();
   </script>
